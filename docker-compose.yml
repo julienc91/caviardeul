@@ -107,7 +107,7 @@ services:
     restart: always
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     pull_policy: always
     user: postgres
     env_file:
