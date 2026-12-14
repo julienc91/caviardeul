@@ -1,6 +1,6 @@
 # Keep both on the same alpine release: the prod stage reuses the node binary
 FROM node:26-alpine3.24 AS base
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
