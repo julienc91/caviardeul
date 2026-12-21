@@ -1,7 +1,9 @@
+import logging
 import os
 
 try:
     import sentry_sdk
+    from sentry_sdk.integrations.logging import LoggingIntegration
 except ImportError:
     print("Sentry integration is disabled")
 else:
@@ -15,11 +17,24 @@ else:
         profiles_sample_rate = float(
             os.environ.get("SENTRY_PROFILES_SAMPLE_RATE", "1.0")
         )
+        sensitive_terms = {
+            "mode": "denylist",
+            "terms": ["forwarded", "-ip", "remote-", "via", "-user"],
+        }
         sentry_sdk.init(
             dsn=sentry_dsn,
             environment=sentry_environment,
             release=sentry_release,
             traces_sample_rate=traces_sample_rate,
-            profiles_sample_rate=profiles_sample_rate,
-            enable_logs=True,
+            profile_session_sample_rate=profiles_sample_rate,
+            profile_lifecycle="trace",
+            integrations=[LoggingIntegration(event_level=logging.ERROR)],
+            data_collection={
+                "user_info": False,
+                "cookies": sensitive_terms,
+                "http_headers": {"request": sensitive_terms},
+                "url_query_params": sensitive_terms,
+                "database_query_data": False,
+                "queues": False,
+            },
         )
